@@ -11,9 +11,16 @@ HTML_TEMPLATE = r"""
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>⚡ Video Download ⚡</title>
+  <title>TikTok Video Downloader</title>
+  
+  <meta property="og:title" content="TikTok Video Downloader" />
+  <meta property="og:description" content="Download TikTok videos instantly, fast and free." />
+  <meta property="og:image" content="https://cdn-icons-png.flaticon.com/512/3024/3024362.png" />
+  <meta property="og:type" content="website" />
+  
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#ff0050" />
+  
   <style>
     :root {
       --bg-color: #030305;
@@ -41,10 +48,11 @@ HTML_TEMPLATE = r"""
                   var(--bg-color);
       color: var(--text-main);
       display: flex;
-      justify-content: center;
-      align-items: flex-start;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
       min-height: 100vh;
-      padding: 1.5rem 1rem;
+      padding: 2rem 1rem;
     }
 
     .app-card {
@@ -56,28 +64,30 @@ HTML_TEMPLATE = r"""
       max-width: 480px;
       padding: 1.5rem;
       box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 20px rgba(255, 0, 80, 0.15);
+      display: flex;
+      flex-direction: column;
     }
 
     .top-bar {
       display: flex;
-      justify-content: flex-end; /* Pushed to right since install is gone */
+      justify-content: flex-end;
       align-items: center;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.2rem;
     }
 
     .icon-btn {
       background: rgba(255, 255, 255, 0.03);
       border: 1px solid var(--neon-pink);
       color: var(--neon-pink);
-      padding: 0.55rem 0.85rem;
+      padding: 0.5rem 0.75rem;
       border-radius: 8px;
       cursor: pointer;
       display: flex;
       align-items: center;
       gap: 0.4rem;
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       font-weight: 600;
-      transition: all 0.15s cubic-bezier(0.4, 0, 0.2, 1);
+      transition: all 0.15s ease;
       box-shadow: 0 0 10px rgba(255, 0, 80, 0.2);
     }
 
@@ -95,20 +105,26 @@ HTML_TEMPLATE = r"""
     }
 
     .title {
-      font-size: 1.4rem;
+      font-size: 1.25rem;
       font-weight: 800;
       text-align: center;
-      margin-bottom: 1.25rem;
-      text-transform: uppercase;
-      letter-spacing: 1.5px;
-      background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink), var(--neon-red));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 8px rgba(255, 0, 80, 0.3));
+      margin-bottom: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      color: #fff;
+    }
+    
+    .title svg {
+      fill: var(--neon-cyan);
+      width: 26px;
+      height: 26px;
+      filter: drop-shadow(0 0 5px rgba(0, 242, 254, 0.5));
     }
 
     .input-group {
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.2rem;
     }
 
     .input-group label {
@@ -127,13 +143,13 @@ HTML_TEMPLATE = r"""
 
     .input-field {
       width: 100%;
-      padding: 0.85rem;
-      padding-right: 4.5rem; /* Room for paste button */
+      padding: 0.8rem;
+      padding-right: 4.5rem;
       background: rgba(0, 0, 0, 0.5);
       border: 1px solid var(--border-color);
       border-radius: 10px;
       color: var(--text-main);
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       outline: none;
       transition: all 0.2s ease;
     }
@@ -170,46 +186,14 @@ HTML_TEMPLATE = r"""
       height: 14px;
     }
 
-    .toggle-container {
-      display: flex;
-      background: rgba(0, 0, 0, 0.5);
-      border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 0.3rem;
-      margin-bottom: 1.25rem;
-    }
-
-    .toggle-option {
-      flex: 1;
-      text-align: center;
-      padding: 0.65rem;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-      border-radius: 8px;
-      color: var(--text-muted);
-      transition: all 0.2s ease;
-      user-select: none;
-    }
-
-    .toggle-option:active {
-      transform: scale(0.96);
-    }
-
-    .toggle-option.active {
-      background: linear-gradient(135deg, var(--neon-pink), var(--neon-red));
-      color: #fff;
-      box-shadow: 0 0 12px rgba(255, 0, 80, 0.4);
-    }
-
     .convert-btn {
       width: 100%;
-      padding: 0.95rem;
+      padding: 0.9rem;
       background: linear-gradient(90deg, var(--neon-cyan), var(--neon-pink));
       color: #fff;
       border: none;
       border-radius: 10px;
-      font-size: 1rem;
+      font-size: 0.95rem;
       font-weight: 800;
       cursor: pointer;
       display: flex;
@@ -218,6 +202,7 @@ HTML_TEMPLATE = r"""
       gap: 0.5rem;
       box-shadow: 0 0 15px rgba(255, 0, 80, 0.35);
       transition: all 0.15s ease;
+      margin-top: 0.5rem;
     }
 
     .convert-btn:active {
@@ -231,30 +216,59 @@ HTML_TEMPLATE = r"""
       animation: pulse 1.5s infinite;
     }
 
+    .reset-btn {
+      width: 100%;
+      padding: 0.85rem;
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+      justify-content: center;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.15s ease;
+      margin-top: 0.75rem;
+    }
+
+    .reset-btn:active {
+      transform: scale(0.97);
+      background: rgba(255, 255, 255, 0.1);
+    }
+
     @keyframes pulse {
       0% { opacity: 0.7; }
       50% { opacity: 1; filter: brightness(1.2); }
       100% { opacity: 0.7; }
     }
 
-    .convert-btn svg {
-      width: 20px;
-      height: 20px;
-      stroke: #fff;
+    .convert-btn svg, .reset-btn svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
       stroke-width: 2.5;
       fill: none;
     }
 
     #status {
-      margin-top: 1.25rem;
+      margin-top: 0.8rem;
       text-align: center;
-      font-size: 0.875rem;
+      font-size: 0.85rem;
       color: var(--neon-cyan);
       font-weight: 600;
     }
 
     .error-msg {
       color: var(--error-red);
+    }
+
+    .footer-svg {
+      margin-top: 2rem;
+      text-align: center;
+      width: 100%;
     }
   </style>
 </head>
@@ -268,10 +282,15 @@ HTML_TEMPLATE = r"""
       </button>
     </div>
 
-    <div class="title">⚡ Video Download ⚡</div>
+    <div class="title">
+      <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"></path>
+      </svg>
+      TikTok Video Downloader
+    </div>
 
     <div class="input-group">
-      <label for="url">Paste Facebook / TikTok link</label>
+      <label for="url">Paste TikTok link</label>
       <div class="input-wrapper">
         <input type="url" id="url" class="input-field" placeholder="https://..." autocomplete="off" />
         <button id="pasteBtn" class="paste-btn" type="button" title="Paste from clipboard">
@@ -281,17 +300,23 @@ HTML_TEMPLATE = r"""
       </div>
     </div>
 
-    <div class="toggle-container">
-      <div id="toggleMp4" class="toggle-option active" onclick="setFormat('mp4')">MP4 (Video)</div>
-      <div id="toggleMp3" class="toggle-option" onclick="setFormat('mp3')">MP3 (Audio)</div>
-    </div>
-
     <button id="downloadBtn" class="convert-btn" onclick="doDownload()">
       <svg id="dlIcon" viewBox="0 0 24 24"><path d="M12 17V3"/><path d="m6 11 6 6 6-6"/><path d="M19 21H5"/></svg>
-      <span id="dlText">Download</span>
+      <span id="dlText">Download Video</span>
+    </button>
+
+    <button id="resetBtn" class="reset-btn" onclick="resetForm()">
+      <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+      Download Another Video
     </button>
 
     <div id="status"></div>
+  </div>
+
+  <div class="footer-svg">
+    <svg height="24" width="100%" style="overflow: visible;">
+      <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#ffffff" font-weight="800" font-size="12" font-family="-apple-system, sans-serif" letter-spacing="1.5">MADE BY TRAPSTYLER.Inc</text>
+    </svg>
   </div>
 
   <script>
@@ -299,23 +324,6 @@ HTML_TEMPLATE = r"""
       navigator.serviceWorker.register('/sw.js').catch(() => {});
     }
 
-    let selectedFormat = 'mp4';
-
-    function setFormat(format) {
-      selectedFormat = format;
-      const mp3Tab = document.getElementById('toggleMp3');
-      const mp4Tab = document.getElementById('toggleMp4');
-
-      if (format === 'mp3') {
-        mp3Tab.classList.add('active');
-        mp4Tab.classList.remove('active');
-      } else {
-        mp4Tab.classList.add('active');
-        mp3Tab.classList.remove('active');
-      }
-    }
-
-    // New Paste Feature
     document.getElementById('pasteBtn').addEventListener('click', async () => {
       try {
         const text = await navigator.clipboard.readText();
@@ -333,8 +341,8 @@ HTML_TEMPLATE = r"""
       if (navigator.share) {
         try {
           await navigator.share({
-            title: 'Video Download',
-            text: 'Fast video downloader',
+            title: 'TikTok Video Downloader',
+            text: 'Fast TikTok video downloader',
             url: window.location.href,
           });
         } catch (err) {}
@@ -344,11 +352,19 @@ HTML_TEMPLATE = r"""
       }
     });
 
+    function resetForm() {
+      document.getElementById('url').value = '';
+      document.getElementById('status').innerHTML = '';
+      document.getElementById('downloadBtn').style.display = 'flex';
+      document.getElementById('resetBtn').style.display = 'none';
+    }
+
     async function doDownload() {
       const url = document.getElementById('url').value.trim();
       const statusDiv = document.getElementById('status');
       const btn = document.getElementById('downloadBtn');
       const btnText = document.getElementById('dlText');
+      const resetBtn = document.getElementById('resetBtn');
 
       if (!url) {
         statusDiv.innerHTML = '<p class="error-msg">Please paste a valid video URL.</p>';
@@ -370,33 +386,30 @@ HTML_TEMPLATE = r"""
         if (data.error || !data.download_url) {
           statusDiv.innerHTML = '<p class="error-msg">' + (data.error || 'Failed to grab video source.') + '</p>';
           btn.disabled = false;
-          btnText.innerText = "Download";
+          btnText.innerText = "Download Video";
           return;
         }
 
-        statusDiv.innerHTML = '<p>Saving file...</p>';
+        statusDiv.innerHTML = '<p>Starting download...</p>';
         btnText.innerText = "Downloading...";
         
-        // Direct auto-download stream trigger
         const proxyUrl = '/api/download_file?url=' + encodeURIComponent(data.download_url) + 
-                         '&title=' + encodeURIComponent(data.title || 'video') + 
-                         '&format=' + encodeURIComponent(selectedFormat);
+                         '&title=' + encodeURIComponent(data.title || 'tiktok_video');
         
         window.location.href = proxyUrl;
         
         setTimeout(() => {
           btn.disabled = false;
-          btnText.innerText = "Download";
+          btnText.innerText = "Download Video";
           statusDiv.innerHTML = '<p style="color:#00f2fe;">Download Started!</p>';
-          setTimeout(() => {
-            statusDiv.innerHTML = '';
-          }, 3000);
+          btn.style.display = 'none';
+          resetBtn.style.display = 'flex';
         }, 2000);
 
       } catch (err) {
         statusDiv.innerHTML = '<p class="error-msg">Network or extraction error occurred.</p>';
         btn.disabled = false;
-        btnText.innerText = "Download";
+        btnText.innerText = "Download Video";
       }
     }
   </script>
@@ -421,26 +434,11 @@ def resolve_url(url):
     except Exception:
         return url
 
-def get_tiktok_api(url):
-    final_url = resolve_url(url)
+def get_tiktok_fast(url):
     try:
-        res = http_session.post("https://www.tikwm.com/api/", data={"url": final_url, "hd": 1}, headers=HEADERS, timeout=6)
-        j = res.json()
-        if j.get('data'):
-            data = j.get('data', {})
-            video_url = data.get('hdplay') or data.get('play') or data.get('wmplay')
-            if video_url and video_url.startswith('/'):
-                video_url = 'https://www.tikwm.com' + video_url
-            return {
-                "title": data.get('title', 'TikTok_Video'),
-                "download_url": video_url
-            }
-    except Exception:
-        pass
-
-    try:
-        res2 = http_session.post("https://ssstik.io/abc?url=dl", data={"id": final_url, "locale": "en", "tt": "0"}, headers=HEADERS, timeout=6)
-        match = re.search(r'href="(https://[^\"]+)"', res2.text)
+        final_url = resolve_url(url)
+        res = http_session.post("https://ssstik.io/abc?url=dl", data={"id": final_url, "locale": "en", "tt": "0"}, headers=HEADERS, timeout=5)
+        match = re.search(r'href="(https://[^\"]+)"', res.text)
         if match:
             return {
                 "title": "TikTok_Video",
@@ -448,22 +446,23 @@ def get_tiktok_api(url):
             }
     except Exception:
         pass
-    return None
-
-def get_fb_api(url):
+    
     try:
-        final_url = resolve_url(url)
-        res = http_session.post("https://api.getgetfb.com/v1/fetch", json={"url": final_url}, headers=HEADERS, timeout=6)
-        j = res.json()
-        if j.get('success'):
+        res2 = http_session.post("https://www.tikwm.com/api/", data={"url": final_url, "hd": 1}, headers=HEADERS, timeout=5)
+        j = res2.json()
+        if j.get('code') == 0 and j.get('data'):
             data = j.get('data', {})
-            video_url = data.get('hd') or data.get('sd') or data.get('video_url')
-            return {
-                "title": data.get('title', 'Facebook_Video'),
-                "download_url": video_url
-            }
+            video_url = data.get('hdplay') or data.get('play') or data.get('wmplay')
+            if video_url and video_url.startswith('/'):
+                video_url = 'https://www.tikwm.com' + video_url
+            if video_url:
+                return {
+                    "title": data.get('title', 'TikTok_Video'),
+                    "download_url": video_url
+                }
     except Exception:
         pass
+
     return None
 
 @app.route('/')
@@ -485,15 +484,15 @@ def service_worker():
 @app.route('/manifest.json')
 def manifest():
     return jsonify({
-        "name": "Video Download",
-        "short_name": "VideoDownload",
+        "name": "TikTok Video Downloader",
+        "short_name": "TTDownloader",
         "start_url": "/",
         "display": "standalone",
         "background_color": "#030305",
         "theme_color": "#ff0050",
         "icons": [
             {
-                "src": "https://cdn-icons-png.flaticon.com/512/726/727245.png",
+                "src": "https://cdn-icons-png.flaticon.com/512/3024/3024362.png",
                 "sizes": "512x512",
                 "type": "image/png",
                 "purpose": "any maskable"
@@ -505,16 +504,15 @@ def manifest():
 def fetch():
     data = request.get_json() or {}
     url = data.get('url', '').strip()
+    
     if not url:
         return jsonify({'error': 'No URL provided'}), 400
 
     try:
-        if "facebook.com" in url or "fb.watch" in url:
-            result = get_fb_api(url)
-        elif "tiktok.com" in url or "vt.tiktok" in url:
-            result = get_tiktok_api(url)
+        if "tiktok.com" in url or "vt.tiktok" in url:
+            result = get_tiktok_fast(url)
         else:
-            return jsonify({'error': 'Unsupported link'}), 400
+            return jsonify({'error': 'Unsupported link. Only TikTok URLs are supported.'}), 400
 
         if result and result.get('download_url'):
             return jsonify(result)
@@ -525,32 +523,28 @@ def fetch():
 @app.route('/api/download_file')
 def download_file():
     video_url = request.args.get('url')
-    title = request.args.get('title', 'video')
-    fmt = request.args.get('format', 'mp4').lower()
+    title = request.args.get('title', 'tiktok_video')
     
     if not video_url:
         return "Missing URL", 400
 
     try:
         headers = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36'}
-        r = http_session.get(video_url, headers=headers, stream=True, timeout=8)
+        r = http_session.get(video_url, headers=headers, stream=True, timeout=10, allow_redirects=True)
         r.raise_for_status()
         
-        clean_title = "".join(c for c in title if c.isalnum() or c in (' ', '_', '-')).strip() or 'video'
+        clean_title = "".join(c for c in title if c.isalnum() or c in (' ', '_', '-')).strip() or 'tiktok_video'
         timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
-        filename = f"{clean_title}_{timestamp}"
-        
-        content_type = "audio/mpeg" if fmt == 'mp3' else "video/mp4"
-        extension = "mp3" if fmt == 'mp3' else "mp4"
+        filename = f"{clean_title}_{timestamp}.mp4"
 
         def generate():
-            for chunk in r.iter_content(chunk_size=1024 * 1024):
+            for chunk in r.iter_content(chunk_size=2 * 1024 * 1024):
                 if chunk:
                     yield chunk
 
         response_headers = {
-            "Content-Type": content_type,
-            "Content-Disposition": f'attachment; filename="{filename}.{extension}"'
+            "Content-Type": "video/mp4",
+            "Content-Disposition": f'attachment; filename="{filename}"'
         }
         
         return Response(stream_with_context(generate()), headers=response_headers)
@@ -558,4 +552,5 @@ def download_file():
         return "Error downloading file", 500
 
 if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+    app.run(host='0.0.0.0', port=5000, debug=False)
+          
