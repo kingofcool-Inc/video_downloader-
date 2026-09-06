@@ -13,6 +13,7 @@ HTML_TEMPLATE = r"""
 <!DOCTYPE html>
 <html lang="en">
 <head>
+ <meta name="google-site-verification" content="7v_cuDqTgQpQKFt-OKFcnQPsqkm12Qj42Oqjo6KQFTc" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TikTok Video Downloader - Download Without Watermark Free HD</title>
@@ -20,7 +21,6 @@ HTML_TEMPLATE = r"""
   <meta name="keywords" content="tiktok downloader, tiktok video downloader, download tiktok without watermark, tiktok mp4 downloader, ssstik alternative" />
   <meta name="robots" content="index, follow, max-image-preview:large" />
   <link rel="canonical" href="https://videodownloader-yxan.onrender.com/" />
-  <meta name="google-site-verification" content=""" + GOOGLE_VERIFICATION_CODE + r""""/>
 
   <meta property="og:title" content="TikTok Video Downloader - No Watermark Free HD" />
   <meta property="og:description" content="Download TikTok videos instantly without watermark, fast and free." />
