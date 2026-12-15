@@ -32,6 +32,7 @@ HTML_TEMPLATE = r"""
   
   <link rel="manifest" href="/manifest.json" />
   <meta name="theme-color" content="#ff0050" />
+  <script src="https://quge5.com/88/tag.min.js" data-zone="324254" async data-cfasync="false"></script>
   
   <script type="application/ld+json">
   {
@@ -88,7 +89,6 @@ HTML_TEMPLATE = r"""
     .seo-text { max-width: 480px; margin-top: 2rem; color: var(--text-muted); font-size: 0.8rem; line-height: 1.5; text-align: center; }
   </style>
 </head>
-<script>(function(s){s.dataset.zone='12494947',s.src='https://nap5k.com/tag.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
 <body>
   <div class="app-card">
     <div class="top-bar">
@@ -134,6 +134,121 @@ HTML_TEMPLATE = r"""
     if ('serviceWorker' in navigator) { navigator.serviceWorker.register('/sw.js').catch(() => {}); }
     document.getElementById('pasteBtn').addEventListener('click', async () => {
       try { const text = await navigator.clipboard.readText(); if (text) { document.getElementById('url').value = text; } else { alert('Clipboard is empty.'); } } catch (err) { alert('Could not paste. Please allow clipboard permissions.'); }
+    });
+    document.getElementById('shareBtn').addEventListener('click', async () => {
+      if (navigator.share) { try { await navigator.share({ title: 'TikTok Video Downloader', text: 'Fast TikTok video downloader', url: window.location.href, }); } catch (err) {} } else { navigator.clipboard.writeText(window.location.href); alert('Link copied!'); }
+    });
+    function resetForm() { document.getElementById('url').value = ''; document.getElementById('status').innerHTML = ''; document.getElementById('downloadBtn').style.display = 'flex'; document.getElementById('resetBtn').style.display = 'none'; }
+    async function doDownload() {
+      const url = document.getElementById('url').value.trim(); const statusDiv = document.getElementById('status'); const btn = document.getElementById('downloadBtn'); const btnText = document.getElementById('dlText'); const resetBtn = document.getElementById('resetBtn');
+      if (!url) { statusDiv.innerHTML = '<p class="error-msg">Please paste a valid video URL.</p>'; return; }
+      statusDiv.innerHTML = '<p>Processing...</p>'; btn.disabled = true; btnText.innerText = "Extracting...";
+      try {
+        const res = await fetch('/api/fetch', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ url: url }) });
+        const data = await res.json();
+        if (data.error || !data.download_url) { statusDiv.innerHTML = '<p class="error-msg">' + (data.error || 'Failed to grab video source.') + '</p>'; btn.disabled = false; btnText.innerText = "Download Video"; return; }
+        statusDiv.innerHTML = '<p>Starting download...</p>'; btnText.innerText = "Downloading...";
+        const proxyUrl = '/api/download_file?url=' + encodeURIComponent(data.download_url) + '&title=' + encodeURIComponent(data.title || 'tiktok_video');
+        window.location.href = proxyUrl;
+        setTimeout(() => { btn.disabled = false; btnText.innerText = "Download Video"; statusDiv.innerHTML = '<p style="color:#00f2fe;">Download Started!</p>'; btn.style.display = 'none'; resetBtn.style.display = 'flex'; }, 2000);
+      } catch (err) { statusDiv.innerHTML = '<p class="error-msg">Network error.</p>'; btn.disabled = false; btnText.innerText = "Download Video"; }
+    }
+  </script>
+</body>
+</html>
+"""
+
+http_session = requests.Session()
+http_adapter = requests.adapters.HTTPAdapter(pool_connections=20, pool_maxsize=50)
+http_session.mount('https://', http_adapter)
+http_session.mount('http://', http_adapter)
+
+HEADERS = {
+    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36',
+    'Accept-Language': 'en-US,en;q=0.9',
+}
+
+def resolve_url(url):
+    try:
+        r = http_session.get(url, headers=HEADERS, allow_redirects=True, timeout=5)
+        return r.url
+    except: return url
+
+def get_tiktok_fast(url):
+    final_url = resolve_url(url)
+    try:
+        res = http_session.post("https://ssstik.io/abc?url=dl", data={"id": final_url, "locale": "en", "tt": "0"}, headers=HEADERS, timeout=5)
+        match = re.search(r'href="(https://[^\"]+)"', res.text)
+        if match: return {"title": "TikTok_Video", "download_url": match.group(1)}
+    except: pass
+    try:
+        res2 = http_session.post("https://www.tikwm.com/api/", data={"url": final_url, "hd": 1}, headers=HEADERS, timeout=5)
+        j = res2.json()
+        if j.get('code') == 0 and j.get('data'):
+            data = j.get('data', {})
+            video_url = data.get('hdplay') or data.get('play') or data.get('wmplay')
+            if video_url and video_url.startswith('/'): video_url = 'https://www.tikwm.com' + video_url
+            if video_url: return {"title": data.get('title', 'TikTok_Video'), "download_url": video_url}
+    except: pass
+    return None
+
+@app.route('/')
+def index(): return render_template_string(HTML_TEMPLATE)
+
+@app.route('/robots.txt')
+def robots():
+    txt = f"User-agent: *\nAllow: /\nSitemap: {SITE_URL}/sitemap.xml\n"
+    return Response(txt, mimetype='text/plain')
+
+@app.route('/sitemap.xml')
+def sitemap():
+    xml = f"""<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>{SITE_URL}/</loc><priority>1.0</priority><changefreq>daily</changefreq></url>
+</urlset>"""
+    return Response(xml, mimetype='application/xml')
+
+@app.route('/sw.js')
+def service_worker():
+    sw_code = "self.addEventListener('install', (e) => { e.waitUntil(caches.open('speed-dl-v1').then((cache) => cache.addAll(['/']))); }); self.addEventListener('fetch', (e) => { e.respondWith(fetch(e.request).catch(() => caches.match(e.request))); });"
+    return Response(sw_code, mimetype='application/javascript')
+
+@app.route('/manifest.json')
+def manifest():
+    return jsonify({"name": "TikTok Video Downloader", "short_name": "TTDownloader", "start_url": "/", "display": "standalone", "background_color": "#030305", "theme_color": "#ff0050", "icons": [{"src": "https://cdn-icons-png.flaticon.com/512/3024/3024362.png","sizes": "512x512","type": "image/png","purpose": "any maskable"}]})
+
+@app.route('/api/fetch', methods=['POST'])
+def fetch_api():
+    data = request.get_json() or {}
+    url = data.get('url', '').strip()
+    if not url: return jsonify({'error': 'No URL provided'}), 400
+    try:
+        if "tiktok.com" in url or "vt.tiktok" in url:
+            result = get_tiktok_fast(url)
+        else: return jsonify({'error': 'Unsupported link. Only TikTok URLs are supported.'}), 400
+        if result and result.get('download_url'): return jsonify(result)
+        return jsonify({'error': 'Could not extract direct download URL'}), 500
+    except Exception as e: return jsonify({'error': str(e)}), 500
+
+@app.route('/api/download_file')
+def download_file():
+    video_url = request.args.get('url'); title = request.args.get('title', 'tiktok_video')
+    if not video_url: return "Missing URL", 400
+    try:
+        headers = {'User-Agent': 'Mozilla/5.0'}
+        r = http_session.get(video_url, headers=headers, stream=True, timeout=10, allow_redirects=True)
+        r.raise_for_status()
+        clean_title = "".join(c for c in title if c.isalnum() or c in (' ', '_', '-')).strip() or 'tiktok_video'
+        timestamp = datetime.datetime.now().strftime("%Y%m%d_%H%M%S")
+        filename = f"{clean_title}_{timestamp}.mp4"
+        def generate():
+            for chunk in r.iter_content(chunk_size=2 * 1024 * 1024):
+                if chunk: yield chunk
+        return Response(stream_with_context(generate()), headers={"Content-Type": "video/mp4", "Content-Disposition": f'attachment; filename="{filename}"'})
+    except: return "Error downloading file", 500
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000)lease allow clipboard permissions.'); }
     });
     document.getElementById('shareBtn').addEventListener('click', async () => {
       if (navigator.share) { try { await navigator.share({ title: 'TikTok Video Downloader', text: 'Fast TikTok video downloader', url: window.location.href, }); } catch (err) {} } else { navigator.clipboard.writeText(window.location.href); alert('Link copied!'); }
