@@ -13,6 +13,7 @@ HTML_TEMPLATE = r"""
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<meta name="monetag" content="9bae6dfc75126d0e0d22be546ef0c6c5">
  <meta name="google-site-verification" content="7v_cuDqTgQpQKFt-OKFcnQPsqkm12Qj42Oqjo6KQFTc" />
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
